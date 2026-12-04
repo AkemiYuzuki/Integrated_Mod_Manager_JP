@@ -12,6 +12,24 @@ public sealed class UiTextResourceTests
     private static readonly IReadOnlyDictionary<string, string> English = ReadLanguage("en-US");
 
     [Fact]
+    public void Japanese_TranslatesEveryKeyAndPreservesFormattedValues()
+    {
+        IReadOnlyDictionary<string, string> japanese = ReadLanguage("ja-JP");
+        Assert.Equal("日本語", japanese["Language.Name"]);
+        Assert.Empty(English.Keys.Except(japanese.Keys));
+        Assert.Empty(japanese.Keys.Except(English.Keys));
+        foreach ((string key, string text) in japanese)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(text), key);
+            IReadOnlySet<int> indexes = LocalizedTextTable.PlaceholderIndexes(English[key]);
+            Assert.True(indexes.SetEquals(LocalizedTextTable.PlaceholderIndexes(text)), key);
+            // Parse the full format too: malformed braces must not crash a dialog.
+            Assert.Equal(System.Text.CompositeFormat.Parse(English[key]).MinimumArgumentCount,
+                System.Text.CompositeFormat.Parse(text).MinimumArgumentCount);
+        }
+    }
+
+    [Fact]
     public void LanguageFiles_HaveTheSameKeys()
     {
         Assert.Empty(Chinese.Keys.Except(English.Keys));

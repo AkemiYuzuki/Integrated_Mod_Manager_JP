@@ -416,6 +416,45 @@ public sealed class SmokeTests
         app.AssertNoErrors();
     }
 
+    [Fact]
+    public void Settings_JapaneseSwitchesPagesAndSurvivesRestart()
+    {
+        using AppSession app = AppSession.Configured((shell, _) => shell["CurrentPrimarySection"] = "settings").Start();
+        app.Resize(1700, 1000);
+        ComboBox languages = app.Find("LanguageComboBox").AsComboBox();
+        languages.Expand();
+        string[] names = languages.Items.Select(item => item.Name).ToArray();
+        languages.Collapse();
+        int japanese = Array.IndexOf(names, "日本語");
+        Assert.True(japanese >= 0, "Japanese must be discovered from the embedded resource");
+        languages.Select(japanese);
+        string configLine = "language=" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("ja-JP"));
+        app.WaitForConfigLine(configLine, "Japanese should be saved in config.ini");
+        app.FindByName(AppSession.TextIn("ja-JP", "Settings.DisplayLanguage"));
+
+        // These pages are created after the language changes.
+        foreach ((string nav, string titleKey) in new[]
+        {
+            ("DashboardNavButton", "Localization.RepositoryDashboard"),
+            ("RepositoryNavButton", "Common.ModWorkspace"),
+            ("OnlineNavButton", "Common.OnlineModBrowser"),
+            ("UpdatesNavButton", "Updates.ModUpdates"),
+            ("ShortcutsNavButton", "Common.ModShortcuts")
+        })
+        {
+            AppSession.Invoke(app.Find(nav));
+            app.FindByName(AppSession.TextIn("ja-JP", titleKey));
+        }
+        AppSession.Invoke(app.Find("SettingsNavButton"));
+        app.Restart();
+        app.FindByName(AppSession.TextIn("ja-JP", "Settings.DisplayLanguage"));
+        app.Find("LanguageComboBox").AsComboBox().Expand();
+        Assert.Contains("日本語", app.Find("LanguageComboBox").AsComboBox().Items.Select(item => item.Name));
+        app.Find("LanguageComboBox").AsComboBox().Collapse();
+        app.Capture(nameof(Settings_JapaneseSwitchesPagesAndSurvivesRestart));
+        app.AssertNoErrors();
+    }
+
     // Smoke test of the Settings page (stage J2): open it and change the theme, which is applied and saved.
     [Fact]
     public void Settings_ThemeChoiceIsSaved()

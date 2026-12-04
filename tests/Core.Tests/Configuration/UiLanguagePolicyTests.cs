@@ -4,7 +4,7 @@ namespace IntegratedModManager.Core.Tests;
 
 public sealed class UiLanguagePolicyTests
 {
-    private static readonly string[] Available = ["zh-CN", "en-US", "ru-RU"];
+    private static readonly string[] Available = ["zh-CN", "en-US", "ja-JP", "ru-RU"];
 
     [Theory]
     [InlineData("zh-CN", "zh-CN")]
@@ -15,7 +15,9 @@ public sealed class UiLanguagePolicyTests
     [InlineData("ru-RU", "ru-RU")]
     [InlineData("ru", "ru-RU")]
     [InlineData("RU-ru", "ru-RU")]
-    [InlineData("ja-JP", "en-US")]
+    [InlineData("ja-JP", "ja-JP")]
+    [InlineData("ja", "ja-JP")]
+    [InlineData("JA-jp", "ja-JP")]
     [InlineData("zhx", "en-US")]
     [InlineData("", "en-US")]
     [InlineData(null, "en-US")]
@@ -24,12 +26,16 @@ public sealed class UiLanguagePolicyTests
 
     [Fact]
     public void ForSystem_FallsBackToEnglishWhenTheBaseLanguageIsMissing()
-        => Assert.Equal("en-US", UiLanguagePolicy.ForSystem("ru-RU", ["zh-CN", "en-US"]));
+    {
+        Assert.Equal("en-US", UiLanguagePolicy.ForSystem("ru-RU", ["zh-CN", "en-US"]));
+        Assert.Equal("en-US", UiLanguagePolicy.ForSystem("ja-JP", ["zh-CN", "en-US"]));
+    }
 
     [Theory]
     [InlineData("zh-CN", "zh")]
     [InlineData("en-US", "en")]
     [InlineData("ru-RU", "ru-RU")]
+    [InlineData("ja-JP", "ja-JP")]
     public void ToConfig_KeepsTheOldValuesForChineseAndEnglish(string language, string expected)
         => Assert.Equal(expected, UiLanguagePolicy.ToConfig(language));
 
@@ -38,7 +44,9 @@ public sealed class UiLanguagePolicyTests
     [InlineData("EN", "en-US")]
     [InlineData("ru-RU", "ru-RU")]
     [InlineData("ru-ru", "ru-RU")]
-    [InlineData("ja-JP", "en-US")]
+    [InlineData("ja-JP", "ja-JP")]
+    [InlineData("JA-jp", "ja-JP")]
+    [InlineData("fr-FR", "en-US")]
     [InlineData("", null)]
     [InlineData(null, null)]
     public void FromConfig_ReadsOldAndNewValues(string? stored, string? expected)
@@ -48,6 +56,7 @@ public sealed class UiLanguagePolicyTests
     [InlineData("zh-CN")]
     [InlineData("en-US")]
     [InlineData("ru-RU")]
+    [InlineData("ja-JP")]
     public void ConfigValues_RoundTrip(string language)
         => Assert.Equal(language, UiLanguagePolicy.FromConfig(UiLanguagePolicy.ToConfig(language), Available));
 }

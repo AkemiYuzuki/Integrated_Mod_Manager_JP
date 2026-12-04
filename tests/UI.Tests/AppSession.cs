@@ -18,9 +18,18 @@ public sealed class AppSession : IDisposable
 {
     private static readonly Lazy<string> RepositoryRoot = new(FindRepositoryRoot);
     private static readonly Lazy<Dictionary<string, string>> ChineseText = new(() => LoadText("zh-CN"));
-    // A first install picks Chinese on a Chinese system and English elsewhere, such as a CI runner.
+    // First-install text follows the languages shipped with the app, including Japanese systems.
     private static readonly Lazy<Dictionary<string, string>> FirstInstallText = new(() => LoadText(
-        System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? "zh-CN" : "en-US"));
+        FirstInstallLanguage()));
+
+    private static string FirstInstallLanguage()
+    {
+        string system = System.Globalization.CultureInfo.CurrentUICulture.Name;
+        string[] available = LanguageFiles().ToArray();
+        return available.FirstOrDefault(language => string.Equals(language, system, StringComparison.OrdinalIgnoreCase))
+            ?? available.FirstOrDefault(language => string.Equals(language.Split('-')[0], system.Split('-')[0], StringComparison.OrdinalIgnoreCase))
+            ?? "en-US";
+    }
     private Lazy<Dictionary<string, string>> _text = ChineseText;
     // The app shows its what's-new dialog once per feature set; a configured session has seen it.
     private static readonly Lazy<string> WhatsNewFeatureSet = new(() => System.Text.RegularExpressions.Regex.Match(
