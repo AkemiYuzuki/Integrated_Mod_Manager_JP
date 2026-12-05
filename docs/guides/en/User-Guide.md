@@ -1,6 +1,6 @@
 # Integrated Mod Manager User Guide
 
-> For 4.8.9 on Windows 10/11 x64. Tool author: uyujkk.
+> For 4.8.10 on Windows 10/11 x64. Tool author: uyujkk.
 >
 > This is an unofficial fan-made tool. It is not affiliated with, authorized, endorsed, or sponsored by XXMI, any game publisher, or related developers.
 
@@ -238,6 +238,8 @@ The **Install and recovery** view has the **Detect conflicts before install** sw
 ### 11.1 Interface and accessibility
 
 On wide windows Settings shows two columns. **Appearance and Language** has the language (Chinese / English), theme (Follow system / Light / Dark), density (comfortable / compact), reduced motion and minimize to tray. High contrast, Tab navigation, screen-reader names and display scaling are supported as well. Restoring a maximized window shrinks it to 80% of the work area, centered. Opening or closing a card keeps every group in its column. The feedback cards list the QQ group and the Discord server; What's New and the release notes in Settings also have **Join the Discord server**.
+
+**Network** chooses how the Online page, app updates and character lists reach the internet: **Use the system proxy** (the default: the proxy set in Windows), **Use this proxy** with an address such as `http://127.0.0.1:8080` or `socks5://127.0.0.1:1080` (a user name and password are not supported; until an address is saved, the system proxy is used), or **No proxy**. A change applies to the next request, and the GameBanana page uses it the next time it opens. **Test connection** tries GitHub, GameBanana and the official Endfield site with the current setting and shows how long each took or why it failed.
 
 ### 11.2 Local data
 
